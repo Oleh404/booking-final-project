@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Мій Профіль{% endblock title %}
+
+{% block content %}
+<div class="container">
+    <h1 class="display-5 mb-4">Мій Профіль</h1>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h5 class="card-title">Вітаємо, {{ user.username|default:'Гість' }}!</h5>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item"><strong>Email:</strong> {{ user.email|default:'Не вказано' }}</li>
+                <li class="list-group-item"><strong>Роль:</strong>
+                    <span class="badge bg-primary">{{ user.get_role_display|default:'Не визначено' }}</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock content %}

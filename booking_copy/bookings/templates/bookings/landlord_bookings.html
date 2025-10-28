@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Запити на Бронювання{% endblock title %}
+
+{% block content %}
+<div class="container">
+    <h1 class="h2 mb-4">Запити на Бронювання (для моїх об'єктів)</h1>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            {% if bookings %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Оголошення</th>
+                            <th>Орендар (Контакт)</th>
+                            <th>Дати</th>
+                            <th>Повідомлення</th>
+                            <th>Статус</th>
+                            <th>Дії</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td class="fw-bold">
+                                <a href="{{ booking.listing.get_absolute_url }}">{{ booking.listing.title }}</a>
+                            </td>
+                            <td>
+                                {{ booking.tenant.username }}
+                                <br>
+                                <small class="text-muted">{{ booking.contact_info }}</small>
+                            </td>
+                            <td>{{ booking.start_date|date:"d.m.Y" }} - {{ booking.end_date|date:"d.m.Y" }}</td>
+                            <td style="max-width: 300px">{{ booking.message|truncatewords:10 }}</td>
+                            <td>
+                                {% if booking.status == 'pending' %}
+                                <span class="badge text-bg-warning">Очікує</span>
+                                {% elif booking.status == 'confirmed' %}
+                                <span class="badge text-bg-success">Підтверджено</span>
+                                {% elif booking.status == 'rejected' %}
+                                <span class="badge text-bg-danger">Відхилено</span>
+                                {% elif booking.status == 'cancelled' %}
+                                <span class="badge text-bg-secondary">Скасовано орендарем</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if booking.status == 'pending' %}
+                                <form action="{% url 'update_booking_status' booking.pk 'confirm' %}" method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-success">✅</button>
+                                </form>
+                                <form action="{% url 'update_booking_status' booking.pk 'reject' %}" method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-danger">❌</button>
+                                </form>
+                                {% else %}
+                                <span class="text-muted small">Вирішено</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-center p-4">У вас ще немає запитів на бронювання.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock content %}

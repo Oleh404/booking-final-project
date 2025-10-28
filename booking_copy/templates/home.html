@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Головна - GermanRentals{% endblock title %}
+
+{% block content %}
+    <div class="main-hero-section mb-5 rounded-3">
+        <div class="container">
+            <h1 class="display-4 fw-bold text-center">Знайдіть своє ідеальне житло в Німеччині</h1>
+            <p class="lead text-center mb-4">Тисячі перевірених об'єктів — від затишних студій до великих будинків.</p>
+
+            <form action="{% url 'listing_list' %}" method="get" class="p-4 bg-light bg-opacity-75 rounded-3 shadow">
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-lg-4 col-md-6">
+                        <label for="id_home_city" class="form-label fw-bold">Місто</label>
+                        <input type="text" name="location_city" id="id_home_city" class="form-control form-control-lg" placeholder="Наприклад, Berlin">
+                    </div>
+
+                    <div class="col-lg-2 col-md-3">
+                        <label for="id_start_date" class="form-label fw-bold">Дата Заїзду</label>
+                        <input type="date" name="start_date" id="id_start_date" class="form-control form-control-lg">
+                    </div>
+
+                    <div class="col-lg-2 col-md-3" id="end-date-wrapper">
+                        <label for="id_end_date" class="form-label fw-bold">Дата Виїзду</label>
+                        <input type="date" name="end_date" id="id_end_date" class="form-control form-control-lg">
+                    </div>
+
+                    <div class="col-lg-2 col-md-4">
+                        <label for="id_home_rooms" class="form-label fw-bold">Кімнат (мін.)</label>
+                        <input type="number" name="min_rooms" id="id_home_rooms" class="form-control form-control-lg" min="1" placeholder="Будь-яка">
+                    </div>
+
+                    <div class="col-lg-2 col-md-4">
+                        <button type="submit" class="btn btn-warning btn-lg w-100">Пошук</button>
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="long_term" id="id_long_term">
+                            <label class="form-check-label fw-bold text-dark" for="id_long_term">
+                                На довгий період (без дати виїзду)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <h2 class="text-center mb-4">Чому обирають нас?</h2>
+    <div class="row text-center g-4">
+        <div class="col-md-4">
+            <div class="p-3 bg-light rounded-3 shadow-sm">
+                <i class="bi bi-geo-alt-fill text-primary" style="font-size: 2rem;"></i>
+                <h4 class="mt-2">Точна Локалізація</h4>
+                <p class="text-muted">Фільтри по містах та районах Німеччини.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 bg-light rounded-3 shadow-sm">
+                <i class="bi bi-shield-lock-fill text-success" style="font-size: 2rem;"></i>
+                <h4 class="mt-2">Безпечне Бронювання</h4>
+                <p class="text-muted">Підтвердження від орендодавця та прозорість процесу.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 bg-light rounded-3 shadow-sm">
+                <i class="bi bi-star-fill text-warning" style="font-size: 2rem;"></i>
+                <h4 class="mt-2">Чесні Відгуки</h4>
+                <p class="text-muted">Рейтинги лише від підтверджених орендарів.</p>
+            </div>
+        </div>
+    </div>
+
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const longTermCheckbox = document.getElementById('id_long_term');
+        const endDateWrapper = document.getElementById('end-date-wrapper');
+
+        function toggleEndDate() {
+            if (longTermCheckbox.checked) {
+                endDateWrapper.style.display = 'none';
+            } else {
+                endDateWrapper.style.display = 'block';
+            }
+        }
+
+        toggleEndDate();
+
+        longTermCheckbox.addEventListener('change', toggleEndDate);
+    });
+</script>
+{% endblock extra_js %}

@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Мої Бронювання{% endblock title %}
+
+{% block content %}
+<div class="container">
+    <h1 class="h2 mb-4">Моя Історія Бронювань</h1>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            {% if bookings %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Оголошення</th>
+                            <th>Дати</th>
+                            <th>Контакт</th>
+                            <th>Статус</th>
+                            <th>Дії</th> </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td class="fw-bold">
+                                <a href="{{ booking.listing.get_absolute_url }}">{{ booking.listing.title }}</a>
+                            </td>
+                            <td>{{ booking.start_date|date:"d.m.Y" }} - {{ booking.end_date|date:"d.m.Y" }}</td>
+                            <td>{{ booking.contact_info }}</td>
+                            <td>
+                                {% if booking.status == 'pending' %}
+                                <span class="badge text-bg-warning">Очікує</span>
+                                {% elif booking.status == 'confirmed' %}
+                                <span class="badge text-bg-success">Підтверджено</span>
+                                {% elif booking.status == 'rejected' %}
+                                <span class="badge text-bg-danger">Відхилено</span>
+                                {% elif booking.status == 'cancelled' %}
+                                <span class="badge text-bg-secondary">Скасовано вами</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if booking.is_cancellable %}
+                                <form action="{% url 'cancel_booking' booking.pk %}" method="post"
+                                      onsubmit="return confirm('Ви впевнені, що хочете скасувати це бронювання?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        Скасувати
+                                    </button>
+                                </form>
+                                {% else %}
+                                <span class="text-muted small">---</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-center p-4">Ви ще не робили жодного бронювання.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock content %}

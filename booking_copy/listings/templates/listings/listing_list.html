@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Всі Оголошення{% endblock title %}
+
+{% block content %}
+
+<div class="row">
+    <div class="col-lg-3 mb-4">
+        <div class="card shadow-sm sticky-top" style="top: 80px;">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">🔍 Фільтри та Сортування</h5>
+            </div>
+            <div class="card-body">
+
+                <form method="get" action="{% url 'listing_list' %}">
+
+                    <div class="mb-3 d-lg-none">
+                        <label for="id_q" class="form-label fw-bold">Ключове слово</label>
+                        <input type="text" name="q" id="id_q" class="form-control" placeholder="Пошук..." value="{{ request.GET.q|default:'' }}">
+                    </div>
+
+                    <div class="mb-3 border-bottom pb-3">
+                        <label for="id_sort" class="form-label fw-bold">Сортувати за</label>
+                        <select name="sort" id="id_sort" class="form-select form-select-sm">
+                            <option value="-created_at" {% if request.GET.sort == '-created_at' or not request.GET.sort %}selected{% endif %}>📅 Новіші</option>
+                            <option value="created_at" {% if request.GET.sort == 'created_at' %}selected{% endif %}>📅 Старіші</option>
+                            <option value="price" {% if request.GET.sort == 'price' %}selected{% endif %}>💰 Ціна (зростання)</option>
+                            <option value="-price" {% if request.GET.sort == '-price' %}selected{% endif %}>💰 Ціна (спадання)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3 border-bottom pb-3">
+                        <label for="id_start_date" class="form-label fw-bold">Дата Заїзду</label>
+                        <input type="date" name="start_date" id="id_start_date" class="form-control form-control-sm mb-2"
+                               value="{{ request.GET.start_date|default:'' }}">
+
+                        <div id="end-date-wrapper">
+                            <label for="id_end_date" class="form-label fw-bold">Дата Виїзду</label>
+                            <input type="date" name="end_date" id="id_end_date" class="form-control form-control-sm"
+                                   value="{{ request.GET.end_date|default:'' }}">
+                        </div>
+                    </div>
+
+                    <div class="mb-3 border-bottom pb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="long_term" id="id_long_term"
+                                   {% if request.GET.long_term == 'on' %}checked{% endif %}>
+                            <label class="form-check-label" for="id_long_term">
+                                На довгий період
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 border-bottom pb-3">
+                        <label class="form-label fw-bold">Діапазон Ціни (€)</label>
+                        <input type="number" name="min_price" class="form-control form-control-sm mb-2" placeholder="Мінімальна" value="{{ request.GET.min_price|default:'' }}">
+                        <input type="number" name="max_price" class="form-control form-control-sm" placeholder="Максимальна" value="{{ request.GET.max_price|default:'' }}">
+                    </div>
+
+                    <div class="mb-3 border-bottom pb-3">
+                        <label class="form-label fw-bold">Локація</label>
+                        <input type="text" name="location_city" class="form-control form-control-sm" placeholder="Місто (наприклад, Berlin)" value="{{ request.GET.location_city|default:'' }}">
+                    </div>
+
+                    <div class="mb-3 border-bottom pb-3">
+                        <label class="form-label fw-bold">Кількість Кімнат</label>
+                        <div class="row g-2">
+                            <div class="col"><input type="number" name="min_rooms" class="form-control form-control-sm" placeholder="Від" min="1" value="{{ request.GET.min_rooms|default:'' }}"></div>
+                            <div class="col"><input type="number" name="max_rooms" class="form-control form-control-sm" placeholder="До" min="1" value="{{ request.GET.max_rooms|default:'' }}"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Тип Житла</label>
+                        {% for value, label in listing_type_choices %}
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="housing_type" value="{{ value }}" id="type_{{ value }}"
+                                {% if value in request.GET.housing_type %}checked{% endif %}>
+                            <label class="form-check-label" for="type_{{ value }}">
+                                {{ label }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mt-3">Застосувати Фільтри</button>
+                    {% if request.GET %}
+                        <a href="{% url 'listing_list' %}" class="btn btn-outline-secondary w-100 mt-2">Скинути</a>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-9">
+        <h2>Знайдено: {{ page_obj.paginator.count }} об'єктів</h2>
+        <hr>
+
+        {% if listings %}
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                {% for listing in listings %}
+                    <div class="col">
+                        <div class="card card-listing h-100">
+                            {% if listing.main_image %}
+                                <img src="{{ listing.main_image.url }}" class="card-img-top" alt="{{ listing.title }}" style="height: 200px; object-fit: cover;">
+                            {% else %}
+                                <div class="bg-light d-flex align-items-center justify-content-center" style="height: 200px; border-top-left-radius: .3rem; border-top-right-radius: .3rem;">
+                                    <span class="text-muted">Немає фото</span>
+                                </div>
+                            {% endif %}
+                            <div class="card-body d-flex flex-column">
+                                <span class="badge text-bg-info mb-1">{{ listing.get_housing_type_display }}</span>
+                                <h5 class="card-title fw-bold text-truncate">{{ listing.title }}</h5>
+                                <p class="card-text text-muted mb-2">
+                                    <i class="bi bi-geo-alt-fill"></i> {{ listing.location_city }}{% if listing.location_district %}, {{ listing.location_district }}{% endif %}
+                                </p>
+
+                                <ul class="list-inline mb-2">
+                                    <li class="list-inline-item">
+                                        <span class="badge bg-secondary">🛏️ {{ listing.rooms }} кім.</span>
+                                    </li>
+                                    <li class="list-inline-item">
+                                        <span class="badge bg-secondary">⭐ {{ listing.average_rating|default:'Н/Д' }}</span>
+                                    </li>
+                                </ul>
+
+                                <h4 class="mt-auto mb-3 text-success">
+                                    €{{ listing.price|intcomma }} <small class="text-muted fw-normal">/ міс.</small>
+                                </h4>
+
+                                <a href="{% url 'listing_detail' listing.pk %}" class="btn btn-primary w-100 mt-auto">Деталі та Бронювання</a>
+                            </div>
+                            <div class="card-footer text-muted small">
+                                Додано: {{ listing.created_at|date:"d.m.Y" }}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?{{ page_obj.previous_page_number.querystring }}">Попередня</a></li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">Попередня</span></li>
+                    {% endif %}
+
+                    {% for i in page_obj.paginator.page_range %}
+                        {% if page_obj.number == i %}
+                            <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+                        {% else %}
+                            <li class="page-item"><a class="page-link" href="?{{ i.querystring }}">{{ i }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item"><a class="page-link" href="?{{ page_obj.next_page_number.querystring }}">Наступна</a></li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">Наступна</span></li>
+                    {% endif %}
+                </ul>
+            </nav>
+
+        {% else %}
+            <div class="alert alert-warning text-center" role="alert">
+                На жаль, за вашими критеріями оголошень не знайдено.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock content %}
+
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const longTermCheckbox = document.getElementById('id_long_term');
+        const endDateWrapper = document.getElementById('end-date-wrapper');
+
+        function toggleEndDate() {
+            if (longTermCheckbox.checked) {
+                endDateWrapper.style.display = 'none';
+            } else {
+                endDateWrapper.style.display = 'block';
+            }
+        }
+
+        toggleEndDate();
+
+        longTermCheckbox.addEventListener('change', toggleEndDate);
+    });
+</script>
+{% endblock extra_js %}

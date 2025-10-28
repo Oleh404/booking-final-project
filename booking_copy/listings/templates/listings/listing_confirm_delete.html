@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Підтвердити Видалення{% endblock title %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-danger">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">Підтвердження Видалення</h4>
+            </div>
+            <div class="card-body p-4">
+                <p class.lead="">Ви впевнені, що хочете назавжди видалити оголошення:</p>
+                <h3 class="fw-bold text-center my-3">"{{ object.title }}"?</h3>
+                <p class="text-muted">Цю дію неможливо буде скасувати.</p>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-between mt-4">
+                        <a href="{% url 'my_listings' %}" class="btn btn-outline-secondary btn-lg">
+                            Скасувати
+                        </a>
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            Так, Видалити
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
